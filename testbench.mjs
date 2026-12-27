@@ -46,7 +46,7 @@ for (let i = 0; i < length; ++i)
 console.log(`max error = ${maxError}`);
 if (maxError > 1.0e-14)
 	throw new Error(`Transform error too high: ${maxError}`);
-const iterations = Math.floor(10000000.0 / (length * Math.log(length + 1)));
+const iterations = Math.max(1, Math.floor(10000000.0 / (length * Math.log(length + 1))));
 for (let j = 0; j < iterations; ++j) {
 	fft.backward(buf2, buf1);
 	for (let i = 0; i < length; ++i)
