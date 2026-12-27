@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Mixed radix (2, 3, 4, 5, 7) decimation in time FFT and a short time Fourier
+Mixed radix decimation in time FFT and a short time Fourier
 transform in JavaScript, without any dependencies. The sister project
 [jfft](https://github.com/xdsopl/jfft) is the same code in Java: keep
 algorithm changes in step between the two.
@@ -22,7 +22,8 @@ algorithm changes in step between the two.
 
 ## Things to know
 
-- Lengths must only have the prime factors 2, 3, 5 and 7.
+- Any length works. The factors 2, 3 and 4 have their own butterflies, larger primes
+  share `radixP()` and `dftP()`, which take quadratic time in the prime.
 - Input and output must be different arrays, in-place transforms are not supported.
 - The STFT outputs every `hop` samples, `length` by default. Bins are about two
   bins wide, so a hop of `length / 2` is needed to not miss short bursts.

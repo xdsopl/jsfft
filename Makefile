@@ -12,18 +12,27 @@ test:
 	$(NODE) testbench.mjs 8
 	$(NODE) testbench.mjs 9
 	$(NODE) testbench.mjs 10
+	$(NODE) testbench.mjs 11
 	$(NODE) testbench.mjs 12
+	$(NODE) testbench.mjs 13
 	$(NODE) testbench.mjs 14
 	$(NODE) testbench.mjs 15
 	$(NODE) testbench.mjs 16
+	$(NODE) testbench.mjs 17
 	$(NODE) testbench.mjs 18
+	$(NODE) testbench.mjs 19
 	$(NODE) testbench.mjs 20
 	$(NODE) testbench.mjs 21
+	$(NODE) testbench.mjs 22
+	$(NODE) testbench.mjs 23
 	$(NODE) testbench.mjs 24
 	$(NODE) testbench.mjs 25
+	$(NODE) testbench.mjs 26
 	$(NODE) testbench.mjs 27
 	$(NODE) testbench.mjs 28
+	$(NODE) testbench.mjs 29
 	$(NODE) testbench.mjs 30
+	$(NODE) testbench.mjs 31
 	$(NODE) testbench.mjs 32
 	$(NODE) testbench.mjs 35
 	$(NODE) testbench.mjs 36
@@ -31,8 +40,11 @@ test:
 	$(NODE) testbench.mjs 42
 	$(NODE) testbench.mjs 64
 	$(NODE) testbench.mjs 90
+	$(NODE) testbench.mjs 101
 	$(NODE) testbench.mjs 120
+	$(NODE) testbench.mjs 121
 	$(NODE) testbench.mjs 128
+	$(NODE) testbench.mjs 143
 	$(NODE) testbench.mjs 160
 	$(NODE) testbench.mjs 180
 	$(NODE) testbench.mjs 240
@@ -45,8 +57,10 @@ test:
 	$(NODE) testbench.mjs 640
 	$(NODE) testbench.mjs 720
 	$(NODE) testbench.mjs 800
+	$(NODE) testbench.mjs 1001
 	$(NODE) testbench.mjs 1024
 	$(NODE) testbench.mjs 1080
+	$(NODE) testbench.mjs 1102
 	$(NODE) testbench.mjs 1280
 	$(NODE) testbench.mjs 1920
 	$(NODE) testbench.mjs 2048

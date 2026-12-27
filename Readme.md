@@ -2,7 +2,7 @@
 
 ## Supported Transform Lengths
 
-This FFT implementation supports transform lengths that are composites of 2, 3, 5, and 7 only. In other words, a valid transform length must have no prime factors other than 2, 3, 5, or 7. For example, lengths such as 256 (2⁸) and 44100 (2²·3²·5²·7²) are supported, while numbers with other prime factors are not.
+This FFT implementation supports any transform length. The factors 2, 3 and 4 have their own butterflies, all larger prime factors share a generic one. Its cost grows with the size of the prime factor, so lengths with only small prime factors, such as 256 (2⁸) and 44100 (2²·3²·5²·7²), are the fastest.
 
 ## Short Time Fourier Transform
 

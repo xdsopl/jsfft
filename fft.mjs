@@ -16,34 +16,31 @@ function sin(n, N) {
 
 const COS_1_3 = cos(1, 3);
 const SIN_1_3 = sin(1, 3);
-const COS_1_5 = cos(1, 5);
-const SIN_1_5 = sin(1, 5);
-const COS_2_5 = cos(2, 5);
-const SIN_2_5 = sin(2, 5);
-const COS_1_7 = cos(1, 7);
-const SIN_1_7 = sin(1, 7);
-const COS_2_7 = cos(2, 7);
-const SIN_2_7 = sin(2, 7);
-const COS_3_7 = cos(3, 7);
-const SIN_3_7 = sin(3, 7);
+
+function primeFactor(n) {
+	for (let p = 5; p * p <= n; p += 2)
+		if (n % p === 0)
+			return p;
+	return n;
+}
 
 export default class FastFourierTransform {
 	constructor(length) {
+		if (!Number.isInteger(length) || length < 1)
+			throw new Error(`Transform length must be a positive integer, but was: ${length}`);
 		let rest = length;
+		for (const prime of [2, 3])
+			while (rest % prime === 0)
+				rest /= prime;
+		let largest = 1;
 		while (rest > 1) {
-			if (rest % 2 === 0)
-				rest /= 2;
-			else if (rest % 3 === 0)
-				rest /= 3;
-			else if (rest % 5 === 0)
-				rest /= 5;
-			else if (rest % 7 === 0)
-				rest /= 7;
-			else
-				break;
+			largest = primeFactor(rest);
+			while (rest % largest === 0)
+				rest /= largest;
 		}
-		if (rest !== 1)
-			throw new Error(`Transform length must be a composite of 2, 3, 5 and 7, but was: ${length}`);
+		this.tinP = new Array(largest);
+		for (let i = 0; i < largest; ++i)
+			this.tinP[i] = new Complex();
 		this.tf = new Array(length);
 		for (let i = 0; i < length; ++i) {
 			const x = -(2.0 * Math.PI * i) / length;
@@ -55,22 +52,10 @@ export default class FastFourierTransform {
 		this.tmpB = new Complex();
 		this.tmpC = new Complex();
 		this.tmpD = new Complex();
-		this.tmpE = new Complex();
-		this.tmpF = new Complex();
-		this.tmpG = new Complex();
-		this.tmpH = new Complex();
-		this.tmpI = new Complex();
-		this.tmpJ = new Complex();
-		this.tmpK = new Complex();
-		this.tmpL = new Complex();
-		this.tmpM = new Complex();
 		this.tin0 = new Complex();
 		this.tin1 = new Complex();
 		this.tin2 = new Complex();
 		this.tin3 = new Complex();
-		this.tin4 = new Complex();
-		this.tin5 = new Complex();
-		this.tin6 = new Complex();
 	}
 
 	isPowerOfTwo(n) {
@@ -193,128 +178,55 @@ export default class FastFourierTransform {
 		}
 	}
 
-	fwd5(out0, out1, out2, out3, out4, in0, in1, in2, in3, in4) {
-		this.tmpA.copy(in1).add(in4);
-		this.tmpB.copy(in2).add(in3);
-		this.tmpC.set(in1.imag - in4.imag, in4.real - in1.real);
-		this.tmpD.set(in2.imag - in3.imag, in3.real - in2.real);
-		this.tmpF.copy(this.tmpA).scale(COS_1_5).add(this.tmpE.copy(this.tmpB).scale(COS_2_5));
-		this.tmpG.copy(this.tmpC).scale(SIN_1_5).add(this.tmpE.copy(this.tmpD).scale(SIN_2_5));
-		this.tmpH.copy(this.tmpA).scale(COS_2_5).add(this.tmpE.copy(this.tmpB).scale(COS_1_5));
-		this.tmpI.copy(this.tmpC).scale(SIN_2_5).sub(this.tmpE.copy(this.tmpD).scale(SIN_1_5));
-		out0.copy(in0).add(this.tmpA).add(this.tmpB);
-		out1.copy(in0).add(this.tmpF).add(this.tmpG);
-		out2.copy(in0).add(this.tmpH).add(this.tmpI);
-		out3.copy(in0).add(this.tmpH).sub(this.tmpI);
-		out4.copy(in0).add(this.tmpF).sub(this.tmpG);
-	}
-
-	radix5(out, inp, O, I, N, S, F) {
-		if (N === 5) {
-			if (F)
-				this.fwd5(out[O], out[O + 1], out[O + 2], out[O + 3], out[O + 4],
-					inp[I], inp[I + S], inp[I + 2 * S], inp[I + 3 * S], inp[I + 4 * S]);
-			else
-				this.fwd5(out[O], out[O + 4], out[O + 3], out[O + 2], out[O + 1],
-					inp[I], inp[I + S], inp[I + 2 * S], inp[I + 3 * S], inp[I + 4 * S]);
-		} else {
-			const Q = N / 5;
-			this.dit(out, inp, O, I, Q, 5 * S, F);
-			this.dit(out, inp, O + Q, I + S, Q, 5 * S, F);
-			this.dit(out, inp, O + 2 * Q, I + 2 * S, Q, 5 * S, F);
-			this.dit(out, inp, O + 3 * Q, I + 3 * S, Q, 5 * S, F);
-			this.dit(out, inp, O + 4 * Q, I + 4 * S, Q, 5 * S, F);
-			for (let k0 = O, k1 = O + Q, k2 = O + 2 * Q, k3 = O + 3 * Q, k4 = O + 4 * Q, l1 = 0, l2 = 0, l3 = 0, l4 = 0;
-					k0 < O + Q; ++k0, ++k1, ++k2, ++k3, ++k4, l1 += S, l2 += 2 * S, l3 += 3 * S, l4 += 4 * S) {
-				this.tin1.copy(this.tf[l1]);
-				this.tin2.copy(this.tf[l2]);
-				this.tin3.copy(this.tf[l3]);
-				this.tin4.copy(this.tf[l4]);
-				if (!F) {
-					this.tin1.conj();
-					this.tin2.conj();
-					this.tin3.conj();
-					this.tin4.conj();
-				}
-				this.tin0.copy(out[k0]);
-				this.tin1.mul(out[k1]);
-				this.tin2.mul(out[k2]);
-				this.tin3.mul(out[k3]);
-				this.tin4.mul(out[k4]);
-				if (F)
-					this.fwd5(out[k0], out[k1], out[k2], out[k3], out[k4], this.tin0, this.tin1, this.tin2, this.tin3, this.tin4);
-				else
-					this.fwd5(out[k0], out[k4], out[k3], out[k2], out[k1], this.tin0, this.tin1, this.tin2, this.tin3, this.tin4);
+	dftP(out, O, Q, P, F) {
+		const tf = this.tf, tin = this.tinP, L = tf.length;
+		let real = tin[0].real, imag = tin[0].imag;
+		for (let i = 1, j = P - 1; i < j; ++i, --j) {
+			this.tmpA.copy(tin[i]).add(tin[j]);
+			this.tmpB.set(tin[i].imag - tin[j].imag, tin[j].real - tin[i].real);
+			tin[i].copy(this.tmpA);
+			tin[j].copy(this.tmpB);
+			real += this.tmpA.real;
+			imag += this.tmpA.imag;
+		}
+		out[O].set(real, imag);
+		for (let k = 1; k <= (P - 1) / 2; ++k) {
+			let evenReal = tin[0].real, evenImag = tin[0].imag;
+			let oddReal = 0, oddImag = 0;
+			const step = L / P * k;
+			for (let i = 1, j = P - 1, l = step; i < j; ++i, --j) {
+				const cos = tf[l].real, sin = -tf[l].imag;
+				evenReal += cos * tin[i].real;
+				evenImag += cos * tin[i].imag;
+				oddReal += sin * tin[j].real;
+				oddImag += sin * tin[j].imag;
+				l += step;
+				if (l >= L)
+					l -= L;
 			}
+			out[O + (F ? k : P - k) * Q].set(evenReal + oddReal, evenImag + oddImag);
+			out[O + (F ? P - k : k) * Q].set(evenReal - oddReal, evenImag - oddImag);
 		}
 	}
 
-	fwd7(out0, out1, out2, out3, out4, out5, out6, in0, in1, in2, in3, in4, in5, in6) {
-		this.tmpA.copy(in1).add(in6);
-		this.tmpB.copy(in2).add(in5);
-		this.tmpC.copy(in3).add(in4);
-		this.tmpD.set(in1.imag - in6.imag, in6.real - in1.real);
-		this.tmpE.set(in2.imag - in5.imag, in5.real - in2.real);
-		this.tmpF.set(in3.imag - in4.imag, in4.real - in3.real);
-		this.tmpH.copy(this.tmpA).scale(COS_1_7).add(this.tmpG.copy(this.tmpB).scale(COS_2_7)).add(this.tmpG.copy(this.tmpC).scale(COS_3_7));
-		this.tmpI.copy(this.tmpD).scale(SIN_1_7).add(this.tmpG.copy(this.tmpE).scale(SIN_2_7)).add(this.tmpG.copy(this.tmpF).scale(SIN_3_7));
-		this.tmpJ.copy(this.tmpA).scale(COS_2_7).add(this.tmpG.copy(this.tmpB).scale(COS_3_7)).add(this.tmpG.copy(this.tmpC).scale(COS_1_7));
-		this.tmpK.copy(this.tmpD).scale(SIN_2_7).sub(this.tmpG.copy(this.tmpE).scale(SIN_3_7)).sub(this.tmpG.copy(this.tmpF).scale(SIN_1_7));
-		this.tmpL.copy(this.tmpA).scale(COS_3_7).add(this.tmpG.copy(this.tmpB).scale(COS_1_7)).add(this.tmpG.copy(this.tmpC).scale(COS_2_7));
-		this.tmpM.copy(this.tmpD).scale(SIN_3_7).sub(this.tmpG.copy(this.tmpE).scale(SIN_1_7)).add(this.tmpG.copy(this.tmpF).scale(SIN_2_7));
-		out0.copy(in0).add(this.tmpA).add(this.tmpB).add(this.tmpC);
-		out1.copy(in0).add(this.tmpH).add(this.tmpI);
-		out2.copy(in0).add(this.tmpJ).add(this.tmpK);
-		out3.copy(in0).add(this.tmpL).add(this.tmpM);
-		out4.copy(in0).add(this.tmpL).sub(this.tmpM);
-		out5.copy(in0).add(this.tmpJ).sub(this.tmpK);
-		out6.copy(in0).add(this.tmpH).sub(this.tmpI);
-	}
-
-	radix7(out, inp, O, I, N, S, F) {
-		if (N === 7) {
-			if (F)
-				this.fwd7(out[O], out[O + 1], out[O + 2], out[O + 3], out[O + 4], out[O + 5], out[O + 6],
-					inp[I], inp[I + S], inp[I + 2 * S], inp[I + 3 * S], inp[I + 4 * S], inp[I + 5 * S], inp[I + 6 * S]);
-			else
-				this.fwd7(out[O], out[O + 6], out[O + 5], out[O + 4], out[O + 3], out[O + 2], out[O + 1],
-					inp[I], inp[I + S], inp[I + 2 * S], inp[I + 3 * S], inp[I + 4 * S], inp[I + 5 * S], inp[I + 6 * S]);
+	radixP(out, inp, O, I, N, S, P, F) {
+		if (N === P) {
+			for (let i = 0; i < P; ++i)
+				this.tinP[i].copy(inp[I + i * S]);
+			this.dftP(out, O, 1, P, F);
 		} else {
-			const Q = N / 7;
-			this.dit(out, inp, O, I, Q, 7 * S, F);
-			this.dit(out, inp, O + Q, I + S, Q, 7 * S, F);
-			this.dit(out, inp, O + 2 * Q, I + 2 * S, Q, 7 * S, F);
-			this.dit(out, inp, O + 3 * Q, I + 3 * S, Q, 7 * S, F);
-			this.dit(out, inp, O + 4 * Q, I + 4 * S, Q, 7 * S, F);
-			this.dit(out, inp, O + 5 * Q, I + 5 * S, Q, 7 * S, F);
-			this.dit(out, inp, O + 6 * Q, I + 6 * S, Q, 7 * S, F);
-			for (let k0 = O, k1 = O + Q, k2 = O + 2 * Q, k3 = O + 3 * Q, k4 = O + 4 * Q, k5 = O + 5 * Q, k6 = O + 6 * Q, l1 = 0, l2 = 0, l3 = 0, l4 = 0, l5 = 0, l6 = 0;
-					k0 < O + Q; ++k0, ++k1, ++k2, ++k3, ++k4, ++k5, ++k6, l1 += S, l2 += 2 * S, l3 += 3 * S, l4 += 4 * S, l5 += 5 * S, l6 += 6 * S) {
-				this.tin1.copy(this.tf[l1]);
-				this.tin2.copy(this.tf[l2]);
-				this.tin3.copy(this.tf[l3]);
-				this.tin4.copy(this.tf[l4]);
-				this.tin5.copy(this.tf[l5]);
-				this.tin6.copy(this.tf[l6]);
-				if (!F) {
-					this.tin1.conj();
-					this.tin2.conj();
-					this.tin3.conj();
-					this.tin4.conj();
-					this.tin5.conj();
-					this.tin6.conj();
+			const Q = N / P;
+			for (let i = 0; i < P; ++i)
+				this.dit(out, inp, O + i * Q, I + i * S, Q, P * S, F);
+			for (let k0 = O, l1 = 0; k0 < O + Q; ++k0, l1 += S) {
+				this.tinP[0].copy(out[k0]);
+				for (let i = 1; i < P; ++i) {
+					this.tinP[i].copy(this.tf[i * l1]);
+					if (!F)
+						this.tinP[i].conj();
+					this.tinP[i].mul(out[k0 + i * Q]);
 				}
-				this.tin0.copy(out[k0]);
-				this.tin1.mul(out[k1]);
-				this.tin2.mul(out[k2]);
-				this.tin3.mul(out[k3]);
-				this.tin4.mul(out[k4]);
-				this.tin5.mul(out[k5]);
-				this.tin6.mul(out[k6]);
-				if (F)
-					this.fwd7(out[k0], out[k1], out[k2], out[k3], out[k4], out[k5], out[k6], this.tin0, this.tin1, this.tin2, this.tin3, this.tin4, this.tin5, this.tin6);
-				else
-					this.fwd7(out[k0], out[k6], out[k5], out[k4], out[k3], out[k2], out[k1], this.tin0, this.tin1, this.tin2, this.tin3, this.tin4, this.tin5, this.tin6);
+				this.dftP(out, k0, Q, P, F);
 			}
 		}
 	}
@@ -324,14 +236,12 @@ export default class FastFourierTransform {
 			out[O].copy(inp[I]);
 		else if (this.isPowerOfFour(N))
 			this.radix4(out, inp, O, I, N, S, F);
-		else if (N % 7 === 0)
-			this.radix7(out, inp, O, I, N, S, F);
-		else if (N % 5 === 0)
-			this.radix5(out, inp, O, I, N, S, F);
 		else if (N % 3 === 0)
 			this.radix3(out, inp, O, I, N, S, F);
 		else if (N % 2 === 0)
 			this.radix2(out, inp, O, I, N, S, F);
+		else
+			this.radixP(out, inp, O, I, N, S, primeFactor(N), F);
 	}
 
 	forward(out, inp) {
