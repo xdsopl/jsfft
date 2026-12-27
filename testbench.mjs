@@ -22,6 +22,20 @@ for (let i = 0; i < length; ++i)
 for (let i = 0; i < length; ++i)
 	buf2[i] = new Complex();
 fft.forward(buf1, buf0);
+if (length <= 1024) {
+	let dftError = 0;
+	const sum = new Complex();
+	const tmp = new Complex();
+	for (let k = 0; k < length; ++k) {
+		sum.set(0, 0);
+		for (let n = 0; n < length; ++n)
+			sum.add(tmp.polar(1, -(2.0 * Math.PI * ((n * k) % length)) / length).mul(buf0[n]));
+		dftError = Math.max(dftError, sum.sub(buf1[k]).abs() / length);
+	}
+	console.log(`max error compared to direct DFT = ${dftError}`);
+	if (dftError > 1.0e-14)
+		throw new Error(`Error compared to direct DFT too high: ${dftError}`);
+}
 fft.backward(buf2, buf1);
 const factor = 1.0 / length;
 for (let i = 0; i < length; ++i)

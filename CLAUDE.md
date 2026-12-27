@@ -27,8 +27,8 @@ algorithm changes in step between the two.
 - `forward()` and `backward()` are both unscaled: scale by `1 / length` after a round trip.
 - `Complex` methods modify and return `this`. Reuse the preallocated temporaries
   instead of allocating in the transform.
-- The test bench only checks the round trip. When changing a butterfly, also
-  compare with a direct DFT.
+- The test bench checks the round trip and, up to a length of 1024, also compares
+  with a direct DFT.
 
 ## Style
 
