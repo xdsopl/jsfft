@@ -6,4 +6,6 @@ This FFT implementation supports transform lengths that are composites of 2, 3, 
 
 ## Short Time Fourier Transform
 
+A new spectrum is ready every `length` samples by default. Short bursts can get lost that way, so use a hop of `length / 2` to catch them.
+
 ![STFT of a frequency sweep](sweep.png)
