@@ -6,6 +6,27 @@ Copyright 2025 Ahmet Inan <xdsopl@gmail.com>
 
 import Complex from './complex.mjs';
 
+function cos(n, N) {
+	return Math.cos(n * 2.0 * Math.PI / N);
+}
+
+function sin(n, N) {
+	return Math.sin(n * 2.0 * Math.PI / N);
+}
+
+const COS_1_3 = cos(1, 3);
+const SIN_1_3 = sin(1, 3);
+const COS_1_5 = cos(1, 5);
+const SIN_1_5 = sin(1, 5);
+const COS_2_5 = cos(2, 5);
+const SIN_2_5 = sin(2, 5);
+const COS_1_7 = cos(1, 7);
+const SIN_1_7 = sin(1, 7);
+const COS_2_7 = cos(2, 7);
+const SIN_2_7 = sin(2, 7);
+const COS_3_7 = cos(3, 7);
+const SIN_3_7 = sin(3, 7);
+
 export default class FastFourierTransform {
 	constructor(length) {
 		let rest = length;
@@ -60,14 +81,6 @@ export default class FastFourierTransform {
 		return this.isPowerOfTwo(n) && (n & 0x55555555) !== 0;
 	}
 
-	cos(n, N) {
-		return Math.cos(n * 2.0 * Math.PI / N);
-	}
-
-	sin(n, N) {
-		return Math.sin(n * 2.0 * Math.PI / N);
-	}
-
 	dft2(out0, out1, in0, in1) {
 		out0.copy(in0).add(in1);
 		out1.copy(in0).sub(in1);
@@ -94,8 +107,8 @@ export default class FastFourierTransform {
 	fwd3(out0, out1, out2, in0, in1, in2) {
 		this.tmpA.copy(in1).add(in2);
 		this.tmpB.set(in1.imag - in2.imag, in2.real - in1.real);
-		this.tmpC.copy(this.tmpA).scale(this.cos(1, 3));
-		this.tmpD.copy(this.tmpB).scale(this.sin(1, 3));
+		this.tmpC.copy(this.tmpA).scale(COS_1_3);
+		this.tmpD.copy(this.tmpB).scale(SIN_1_3);
 		out0.copy(in0).add(this.tmpA);
 		out1.copy(in0).add(this.tmpC).add(this.tmpD);
 		out2.copy(in0).add(this.tmpC).sub(this.tmpD);
@@ -185,10 +198,10 @@ export default class FastFourierTransform {
 		this.tmpB.copy(in2).add(in3);
 		this.tmpC.set(in1.imag - in4.imag, in4.real - in1.real);
 		this.tmpD.set(in2.imag - in3.imag, in3.real - in2.real);
-		this.tmpF.copy(this.tmpA).scale(this.cos(1, 5)).add(this.tmpE.copy(this.tmpB).scale(this.cos(2, 5)));
-		this.tmpG.copy(this.tmpC).scale(this.sin(1, 5)).add(this.tmpE.copy(this.tmpD).scale(this.sin(2, 5)));
-		this.tmpH.copy(this.tmpA).scale(this.cos(2, 5)).add(this.tmpE.copy(this.tmpB).scale(this.cos(1, 5)));
-		this.tmpI.copy(this.tmpC).scale(this.sin(2, 5)).sub(this.tmpE.copy(this.tmpD).scale(this.sin(1, 5)));
+		this.tmpF.copy(this.tmpA).scale(COS_1_5).add(this.tmpE.copy(this.tmpB).scale(COS_2_5));
+		this.tmpG.copy(this.tmpC).scale(SIN_1_5).add(this.tmpE.copy(this.tmpD).scale(SIN_2_5));
+		this.tmpH.copy(this.tmpA).scale(COS_2_5).add(this.tmpE.copy(this.tmpB).scale(COS_1_5));
+		this.tmpI.copy(this.tmpC).scale(SIN_2_5).sub(this.tmpE.copy(this.tmpD).scale(SIN_1_5));
 		out0.copy(in0).add(this.tmpA).add(this.tmpB);
 		out1.copy(in0).add(this.tmpF).add(this.tmpG);
 		out2.copy(in0).add(this.tmpH).add(this.tmpI);
@@ -243,12 +256,12 @@ export default class FastFourierTransform {
 		this.tmpD.set(in1.imag - in6.imag, in6.real - in1.real);
 		this.tmpE.set(in2.imag - in5.imag, in5.real - in2.real);
 		this.tmpF.set(in3.imag - in4.imag, in4.real - in3.real);
-		this.tmpH.copy(this.tmpA).scale(this.cos(1, 7)).add(this.tmpG.copy(this.tmpB).scale(this.cos(2, 7))).add(this.tmpG.copy(this.tmpC).scale(this.cos(3, 7)));
-		this.tmpI.copy(this.tmpD).scale(this.sin(1, 7)).add(this.tmpG.copy(this.tmpE).scale(this.sin(2, 7))).add(this.tmpG.copy(this.tmpF).scale(this.sin(3, 7)));
-		this.tmpJ.copy(this.tmpA).scale(this.cos(2, 7)).add(this.tmpG.copy(this.tmpB).scale(this.cos(3, 7))).add(this.tmpG.copy(this.tmpC).scale(this.cos(1, 7)));
-		this.tmpK.copy(this.tmpD).scale(this.sin(2, 7)).sub(this.tmpG.copy(this.tmpE).scale(this.sin(3, 7))).sub(this.tmpG.copy(this.tmpF).scale(this.sin(1, 7)));
-		this.tmpL.copy(this.tmpA).scale(this.cos(3, 7)).add(this.tmpG.copy(this.tmpB).scale(this.cos(1, 7))).add(this.tmpG.copy(this.tmpC).scale(this.cos(2, 7)));
-		this.tmpM.copy(this.tmpD).scale(this.sin(3, 7)).sub(this.tmpG.copy(this.tmpE).scale(this.sin(1, 7))).add(this.tmpG.copy(this.tmpF).scale(this.sin(2, 7)));
+		this.tmpH.copy(this.tmpA).scale(COS_1_7).add(this.tmpG.copy(this.tmpB).scale(COS_2_7)).add(this.tmpG.copy(this.tmpC).scale(COS_3_7));
+		this.tmpI.copy(this.tmpD).scale(SIN_1_7).add(this.tmpG.copy(this.tmpE).scale(SIN_2_7)).add(this.tmpG.copy(this.tmpF).scale(SIN_3_7));
+		this.tmpJ.copy(this.tmpA).scale(COS_2_7).add(this.tmpG.copy(this.tmpB).scale(COS_3_7)).add(this.tmpG.copy(this.tmpC).scale(COS_1_7));
+		this.tmpK.copy(this.tmpD).scale(SIN_2_7).sub(this.tmpG.copy(this.tmpE).scale(SIN_3_7)).sub(this.tmpG.copy(this.tmpF).scale(SIN_1_7));
+		this.tmpL.copy(this.tmpA).scale(COS_3_7).add(this.tmpG.copy(this.tmpB).scale(COS_1_7)).add(this.tmpG.copy(this.tmpC).scale(COS_2_7));
+		this.tmpM.copy(this.tmpD).scale(SIN_3_7).sub(this.tmpG.copy(this.tmpE).scale(SIN_1_7)).add(this.tmpG.copy(this.tmpF).scale(SIN_2_7));
 		out0.copy(in0).add(this.tmpA).add(this.tmpB).add(this.tmpC);
 		out1.copy(in0).add(this.tmpH).add(this.tmpI);
 		out2.copy(in0).add(this.tmpJ).add(this.tmpK);
