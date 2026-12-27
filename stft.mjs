@@ -11,6 +11,10 @@ import { hann, lowPass } from './utils.mjs';
 export default class ShortTimeFourierTransform {
 	constructor(length, overlap) {
 		this.fft = new FastFourierTransform(length);
+		if (!Number.isInteger(overlap) || overlap < 1)
+			throw new Error(`Overlap must be a positive integer, but was: ${overlap}`);
+		if (length * overlap < 3)
+			throw new Error(`Window length must be at least 3, but was: ${length * overlap}`);
 		this.prev = Array(length * overlap);
 		for (let i = 0; i < length * overlap; ++i)
 			this.prev[i] = new Complex();
