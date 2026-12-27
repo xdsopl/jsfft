@@ -335,6 +335,8 @@ export default class FastFourierTransform {
 	}
 
 	forward(out, inp) {
+		if (out === inp)
+			throw new Error('Input and output must be different arrays');
 		if (inp.length !== this.tf.length)
 			throw new Error(`Input array length (${inp.length}) must be equal to Transform length (${this.tf.length})`);
 		if (out.length !== this.tf.length)
@@ -343,6 +345,8 @@ export default class FastFourierTransform {
 	}
 
 	backward(out, inp) {
+		if (out === inp)
+			throw new Error('Input and output must be different arrays');
 		if (inp.length !== this.tf.length)
 			throw new Error(`Input array length (${inp.length}) must be equal to Transform length (${this.tf.length})`);
 		if (out.length !== this.tf.length)

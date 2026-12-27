@@ -23,7 +23,7 @@ algorithm changes in step between the two.
 ## Things to know
 
 - Lengths must only have the prime factors 2, 3, 5 and 7.
-- Input and output must be different arrays, in-place transforms give wrong results.
+- Input and output must be different arrays, in-place transforms are not supported.
 - `forward()` and `backward()` are both unscaled: scale by `1 / length` after a round trip.
 - `Complex` methods modify and return `this`. Reuse the preallocated temporaries
   instead of allocating in the transform.
